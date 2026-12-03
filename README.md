@@ -1,187 +1,132 @@
-# 🎵 Who Listening
+# Who Listening
 
-**Who Listening** est un jeu multijoueur de quiz musical où tes amis doivent deviner quelles musiques **tu** écoutes vraiment. Connecte ton compte Spotify, choisis une catégorie (Top Récent, Guilty Pleasures, Vieux Favoris…), et laisse tes amis découvrir tes vrais goûts musicaux — parfois embarrassants. 😄
+Multiplayer music quiz game built with React Native and Expo. Connect your Spotify account, pick a category (Top Recent, Guilty Pleasures, Old Favorites), and have friends guess whose tracks are playing.
 
----
+## Features
 
-## ✨ Fonctionnalités
+- Spotify OAuth login (`expo-auth-session`)
+- Game categories: Top Recent, Guilty Pleasures, Old Favorites, Soundtracks, Artist Focus
+- Speed-based scoring and interactive voting grid
+- Optional bot players for small lobbies
+- Timestamp-based timer (`Date.now()`) to avoid drift
+- Haptic feedback, auto-save, and favorite track saving to Spotify
+- Bilingual UI (French by default, English supported)
+- Push notifications for game invites via Expo Push
 
-- 🎧 **Connexion Spotify OAuth** : authentification sécurisée avec ton compte Spotify
-- 🎮 **Plusieurs catégories de jeu** :
-  - 🔥 **Top Récent** — tes morceaux du moment
-  - 😳 **Guilty Pleasures** — tes plaisirs coupables musicaux
-  - ⏰ **Vieux Favoris** — les hits que tu n'écoutes plus
-  - 🎬 **Bandes Originales** — musiques de films et séries
-  - 🎤 **Focus Artiste** — devine ton artiste préféré
-- ⏱️ **Système de score** : gagne des points selon ta rapidité
-- 🗳️ **Système de vote** : grille interactive pour sélectionner le « propriétaire » du morceau
-- 🤖 **Bots** : ajoute des bots pour jouer même à moins de joueurs
-- ⏰ **Timer robuste** : calcul du temps basé sur `Date.now()` pour éviter les désynchronisations
-- 🎨 **Design moderne** : interface inspirée de Spotify, style glassmorphism avec animations fluides
-- 📱 **Feedback haptique** : vibrations pour une meilleure expérience
-- 💾 **Sauvegarde automatique** : reprends ta partie où tu l'as laissée
-- ❤️ **Ajoute aux favoris** : ajoute directement les morceaux à ta bibliothèque Spotify
-- 🌍 **Multilingue** : français (par défaut) et anglais
-- 🔔 **Notifications push** : invitations de jeu (via Expo Push)
+## Tech Stack
 
----
-
-## 🛠️ Stack technique
-
-| Domaine | Technologies |
+| Layer | Technologies |
 |---|---|
-| **Mobile** | React Native, Expo SDK 54, TypeScript |
-| **Navigation** | React Navigation (native-stack) |
-| **Authentification** | Spotify OAuth (expo-auth-session), Firebase Auth |
-| **Realtime** | Firebase Firestore (sync des parties), WebSocket (backend) |
-| **Audio** | Expo AV (extraits 30 s), iTunes Search API (secours) |
-| **Animations** | React Native Animated API, Lottie |
-| **Stockage** | AsyncStorage (réglages & tokens) |
-| **Backend (exemple)** | Node.js, Express, Socket.IO, MongoDB, Redis, JWT |
+| Mobile | React Native, Expo SDK 54, TypeScript |
+| Navigation | React Navigation (native-stack) |
+| Auth | Spotify OAuth (`expo-auth-session`), Firebase Auth |
+| Realtime | Firebase Firestore, WebSocket client |
+| Audio | Expo AV (30s previews), iTunes Search API fallback |
+| Animations | React Native Animated API, Lottie |
+| Storage | AsyncStorage |
+| Reference backend | Node.js, Express, Socket.IO, MongoDB, Redis, JWT |
 
----
-
-## 📂 Structure du projet
+## Project Structure
 
 ```
 who-listening/
-├── App.tsx                  # Point d'entrée principal
-├── app.json                 # Configuration Expo
-├── config.ts                # Configuration Spotify / Deezer (client ID via @env)
-├── constants.ts             # Constantes (couleurs, config jeu, catégories…)
-├── types.ts                 # Types TypeScript partagés
+├── App.tsx                  # App entry point
+├── app.json                 # Expo config
+├── config.ts                # Spotify / Deezer config (client ID via @env)
+├── constants.ts             # Colors, game config, categories
+├── types.ts                 # Shared TypeScript types
 ├── contexts/
-│   ├── AuthContext.tsx      # Gestion authentification Spotify
-│   ├── GameContext.tsx      # Gestion état du jeu
-│   ├── SettingsContext.tsx  # Réglages utilisateur
-│   └── ToastContext.tsx     # Notifications in-app
+│   ├── AuthContext.tsx      # Spotify authentication state
+│   ├── GameContext.tsx      # Game loop and state
+│   ├── SettingsContext.tsx  # User settings
+│   └── ToastContext.tsx     # In-app notifications
 ├── screens/
-│   ├── WelcomeScreen.tsx    # Connexion / choix de langue
-│   ├── MenuScreen.tsx       # Menu principal
-│   ├── LobbyScreen.tsx      # Création / rejoindre une partie
-│   ├── GameScreen.tsx       # Écran de jeu principal
-│   ├── RevealScreen.tsx     # Révélation du morceau
-│   ├── GameOverScreen.tsx   # Podium final
-│   ├── SettingsScreen.tsx   # Réglages
-│   └── LegalScreen.tsx      # Mentions légales
-├── components/              # Composants réutilisables (GlassCard, CircularTimer, Confetti…)
+│   ├── WelcomeScreen.tsx
+│   ├── MenuScreen.tsx
+│   ├── LobbyScreen.tsx
+│   ├── GameScreen.tsx
+│   ├── RevealScreen.tsx
+│   ├── GameOverScreen.tsx
+│   ├── SettingsScreen.tsx
+│   └── LegalScreen.tsx
+├── components/              # Reusable UI (GlassCard, CircularTimer, Confetti)
 ├── services/
-│   ├── MusicService.ts      # Appels API Spotify
-│   ├── UserService.ts       # Profil utilisateur
-│   ├── FirebaseService.ts   # Interaction Firestore / Auth
-│   └── SocketService.ts     # Client WebSocket
-├── utils/                   # Helpers (spotifyHelper, spotifyRefresh, soundManager…)
-├── assets/                  # Images, logos
-├── firestore.rules          # Règles de sécurité Firestore
-└── backend-example/         # Backend de référence (Express + Socket.IO + JWT)
+│   ├── MusicService.ts      # Spotify API calls
+│   ├── UserService.ts       # User profile
+│   ├── FirebaseService.ts   # Firestore / Auth helpers
+│   └── SocketService.ts     # WebSocket client
+├── utils/                   # Helpers (spotifyHelper, spotifyRefresh, soundManager)
+├── assets/                  # Images and logos
+├── firestore.rules          # Firestore security rules
+└── backend-example/         # Reference Express + Socket.IO + JWT backend
 ```
 
----
+## Local Setup
 
-## 🚀 Démarrage local
+### Prerequisites
 
-### Prérequis
+- Node.js 18+
+- npm or yarn
+- Expo CLI or Expo Go on your phone
+- A [Spotify Developer](https://developer.spotify.com/dashboard) app
 
-- Node.js (v18 ou supérieur)
-- npm ou yarn
-- Expo CLI (`npm install -g expo-cli`) ou l'application **Expo Go** sur ton téléphone
-- Un compte développeur [Spotify](https://developer.spotify.com/dashboard)
+### Steps
 
-### Étapes
-
-1. **Clone le projet**
+1. Clone the repository:
    ```bash
    git clone https://github.com/j0ltdevv/spotify-app.git
    cd spotify-app
    ```
 
-2. **Installe les dépendances**
+2. Install dependencies:
    ```bash
    npm install
    ```
 
-3. **Configure ton application Spotify**
-   - Va sur le [Spotify Developer Dashboard](https://developer.spotify.com/dashboard)
-   - Crée une nouvelle application
-   - Ajoute `trackroulette://` dans les **Redirect URIs**
-   - Note ton **Client ID** (et ton **Client Secret** si tu utilises le backend)
+3. Configure your Spotify app in the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard):
+   - Create a new app
+   - Add `trackroulette://` to Redirect URIs
+   - Copy your Client ID (and Client Secret if using `backend-example/`)
 
-4. **Configure les variables d'environnement** (voir section suivante) — notamment `SPOTIFY_CLIENT_ID` dans un fichier `.env` à la racine.
+4. Create a `.env` file at the project root (see Environment Variables below).
 
-5. **Lance l'application**
+5. Start Expo:
    ```bash
    npm start
-   # ou
-   expo start
    ```
 
-6. **Scanne le QR code** avec Expo Go sur ton téléphone
+6. Scan the QR code with Expo Go.
 
----
+## Environment Variables
 
-## 🔐 Variables d'environnement
-
-Le projet utilise les variables suivantes via `@env` (fichier `.env` à la racine, non versionné). **Ne commite jamais de vraies valeurs.**
+Loaded via `@env` from `.env` (gitignored):
 
 | Variable | Description |
 |---|---|
-| `SPOTIFY_CLIENT_ID` | Client ID de ton application Spotify |
-| `FIREBASE_API_KEY` | Clé API Firebase |
-| `FIREBASE_AUTH_DOMAIN` | Domaine d'authentification Firebase |
-| `FIREBASE_DATABASE_URL` | URL de la base Firestore |
-| `FIREBASE_PROJECT_ID` | ID du projet Firebase |
-| `FIREBASE_STORAGE_BUCKET` | Bucket de stockage Firebase |
-| `FIREBASE_MESSAGING_SENDER_ID` | Sender ID Firebase Cloud Messaging |
-| `FIREBASE_APP_ID` | App ID Firebase |
-| `FIREBASE_MEASUREMENT_ID` | ID de mesure Firebase Analytics |
+| `SPOTIFY_CLIENT_ID` | Spotify app Client ID |
+| `FIREBASE_API_KEY` | Firebase API key |
+| `FIREBASE_AUTH_DOMAIN` | Firebase Auth domain |
+| `FIREBASE_DATABASE_URL` | Firestore/RTDB URL |
+| `FIREBASE_PROJECT_ID` | Firebase project ID |
+| `FIREBASE_STORAGE_BUCKET` | Firebase storage bucket |
+| `FIREBASE_MESSAGING_SENDER_ID` | Firebase Cloud Messaging sender ID |
+| `FIREBASE_APP_ID` | Firebase app ID |
+| `FIREBASE_MEASUREMENT_ID` | Firebase Analytics ID |
 
-Le dossier `backend-example/` dispose de son propre `.env.example` (JWT_SECRET, MONGODB_URI, REDIS_URL, SPOTIFY_CLIENT_SECRET…) pour démarrer le backend de référence.
+`backend-example/` has its own `.env.example` (`JWT_SECRET`, `MONGODB_URI`, `REDIS_URL`, `SPOTIFY_CLIENT_SECRET`).
 
----
+## How to Play
 
-## 🎮 Comment jouer
+1. Sign in with Spotify.
+2. Create a lobby (4-digit code) or join an existing one.
+3. Listen to the 30-second preview and vote on who listens to the track.
+4. Reveal the owner and track details, then check the final podium after 5 to 10 rounds.
 
-1. **Connexion** : connecte-toi avec ton compte Spotify
-2. **Lobby** : crée une partie (code à 4 chiffres) ou rejoins-en une
-3. **Jeu** :
-   - Un extrait audio de 30 secondes est joué
-   - Les joueurs doivent deviner **qui** écoute ce morceau
-   - Plus tu réponds vite, plus tu gagnes de points !
-4. **Révélation** : découvre le morceau et l'artiste
-5. **Résultats** : podium final en 3D après 5 à 10 manches
+## Customization
 
----
+- Round count: edit `GAME_CONFIG.MAX_ROUNDS` in `constants.ts`.
+- Custom categories: add an entry to `CATEGORIES` in `constants.ts` and wire it in `startRound` inside `GameScreen.tsx`.
 
-## ⚙️ Configuration avancée
+## License
 
-- **Nombre de manches** : modifie `GAME_CONFIG.MAX_ROUNDS` dans `constants.ts`
-- **Catégories personnalisées** : ajoute une entrée dans `CATEGORIES` (`constants.ts`), puis implémente la logique dans `GameScreen.tsx` (fonction `startRound`)
-
----
-
-## 🤝 Contribution
-
-Les contributions sont les bienvenues ! N'hésite pas à :
-
-- Reporter des bugs via les issues GitHub
-- Proposer de nouvelles fonctionnalités
-- Améliorer la documentation
-
----
-
-## 📄 Licence
-
-Ce projet est sous licence **MIT** — voir le fichier [LICENSE](LICENSE).
-
----
-
-## 🙏 Remerciements
-
-- [Spotify Web API](https://developer.spotify.com/documentation/web-api/)
-- [iTunes Search API](https://developer.apple.com/library/archive/documentation/AudioVideo/Conceptual/iTuneSearchAPI/)
-- [Expo](https://expo.dev/)
-- La communauté React Native
-
----
-
-**Prêt à découvrir les vrais goûts musicaux de tes amis ? 🎵**
+MIT. See [LICENSE](LICENSE).
